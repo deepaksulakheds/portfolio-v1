@@ -11,30 +11,39 @@ import { useHotkeyAndPlatform } from "../../Utils/useHotkeyAndPlatform";
 import { useSearchParams } from "react-router-dom";
 
 const FOLDER_MAP = {
-  DueFinder: import.meta.glob(
-    "@src/assets/Images/snapshots/DueFinder/*.{jpg,jpeg,png,gif,webp,avif}",
-    {
-      eager: true,
-      query: "?url",
-      import: "default",
-    }
-  ),
-  FruitsCNN: import.meta.glob(
-    "@src/assets/Images/snapshots/FruitsCNN/*.{jpg,jpeg,png,gif,webp,avif}",
-    {
-      eager: true,
-      query: "?url",
-      import: "default",
-    }
-  ),
-  Vcaddemy: import.meta.glob(
-    "@src/assets/Images/snapshots/Vcaddemy/*.{jpg,jpeg,png,gif,webp,avif}",
-    {
-      eager: true,
-      query: "?url",
-      import: "default",
-    }
-  ),
+  DueFinder: {
+    projectTitle: "Due Finder (Mobile App)",
+    snapshots: import.meta.glob(
+      "@src/assets/Images/snapshots/DueFinder/*.{jpg,jpeg,png,gif,webp,avif}",
+      {
+        eager: true,
+        query: "?url",
+        import: "default",
+      }
+    ),
+  },
+  FruitsCNN: {
+    projectTitle: "Fruits Classification using CNN",
+    snapshots: import.meta.glob(
+      "@src/assets/Images/snapshots/FruitsCNN/*.{jpg,jpeg,png,gif,webp,avif}",
+      {
+        eager: true,
+        query: "?url",
+        import: "default",
+      }
+    ),
+  },
+  Vcaddemy: {
+    projectTitle: "VCADDEMY - Institutional Web Platform",
+    snapshots: import.meta.glob(
+      "@src/assets/Images/snapshots/Vcaddemy/*.{jpg,jpeg,png,gif,webp,avif}",
+      {
+        eager: true,
+        query: "?url",
+        import: "default",
+      }
+    ),
+  },
 };
 
 export function ViewSnapshotsDialog() {
@@ -48,19 +57,25 @@ export function ViewSnapshotsDialog() {
   const thumbnailRefs = useRef({});
   const snapsList = searchParams.get("preview");
 
-  const loadedSnaps = useMemo(() => {
+  const { loadedSnaps, projectTitle } = useMemo(() => {
     if (!snapsList || !Object.hasOwn(FOLDER_MAP, snapsList)) {
-      return [];
+      return {
+        projectTitle: "",
+        loadedSnaps: [],
+      };
     }
 
-    const folderGlob = FOLDER_MAP[snapsList];
+    const { projectTitle, snapshots } = FOLDER_MAP[snapsList];
 
-    return Object.entries(folderGlob)
-      .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-      .map(([key, url]) => ({
-        key,
-        url,
-      }));
+    return {
+      projectTitle,
+      loadedSnaps: Object.entries(snapshots)
+        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(([key, url]) => ({
+          key,
+          url,
+        })),
+    };
   }, [snapsList]);
 
   const selectedImage = loadedSnaps[selectedIndex]?.url;
@@ -154,20 +169,43 @@ export function ViewSnapshotsDialog() {
         },
       }}
     >
-      <DisabledByDefaultRounded
+      <Grid
         sx={{
-          alignSelf: "flex-end",
-          borderRadius: "5px",
-          cursor: "pointer",
-          color: themeContext.secondary,
-          marginBottom: "4px",
-          "&:hover": {
-            boxShadow: `inset 0px 0px 10px 2px ${themeContext.primary}`,
-            color: themeContext.primary,
-          },
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          marginBottom: "10px",
         }}
-        onClick={handleClose}
-      />
+      >
+        <Typography
+          sx={{
+            color: themeContext.primary,
+            fontWeight: "bold",
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+            minWidth: 0,
+            flex: 1,
+          }}
+        >
+          {projectTitle}
+        </Typography>
+
+        <DisabledByDefaultRounded
+          sx={{
+            marginLeft: "auto",
+            borderRadius: "5px",
+            cursor: "pointer",
+            color: themeContext.secondary,
+            marginBottom: "4px",
+            "&:hover": {
+              boxShadow: `inset 0px 0px 10px 2px ${themeContext.primary}`,
+              color: themeContext.primary,
+            },
+          }}
+          onClick={handleClose}
+        />
+      </Grid>
       {loadedSnaps.length > 0 ? (
         <>
           {selectedImage && (
