@@ -148,11 +148,6 @@ function ExperienceComponent({ attachmentToggle }) {
           }}
         >
           <BusinessCenter
-            onDoubleClick={() => {
-              if (secretContext.secretEnabled) {
-                attachmentToggle.toggleAttachment();
-              }
-            }}
             sx={{
               border: `2px solid ${
                 attachmentToggle.isAttachmentEnabled

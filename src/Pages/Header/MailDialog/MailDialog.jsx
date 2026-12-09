@@ -19,6 +19,8 @@ import { useMutation } from "@apollo/client/react";
 import { withNotistackSnackbar } from "../../../Hooks/SharedSnackbar1";
 import { useThemeContext } from "../../../Hooks/ThemeContext";
 import { SEND_MAIL_QUERY } from "../../../queries";
+import bcrypt from "bcryptjs";
+import { useSecretContext } from "../../../Hooks/SecretContext";
 
 function MailDialog({
   mailDialogVisible,
@@ -29,6 +31,7 @@ function MailDialog({
 }) {
   // Contexts
   const { themeContext } = useThemeContext();
+  const secretContext = useSecretContext();
 
   // States
   const [sendMail] = useMutation(SEND_MAIL_QUERY);
@@ -63,6 +66,46 @@ function MailDialog({
     });
 
     handleValidity(event);
+  };
+
+  const handleSecretCheck = async (event) => {
+    const value = event.target.value ?? "";
+    const hashedPass = import.meta.env.VITE_HASHED_PASS;
+
+    if (!value || !value.startsWith("*")) {
+      setSecretMailAlert(false);
+      return;
+    }
+
+    if (!hashedPass) {
+      setSecretMailAlert(false);
+      return;
+    }
+
+    const isMatched = await bcrypt.compare(
+      value.replaceAll("*", ""),
+      hashedPass
+    );
+
+    setSecretMailAlert(isMatched);
+
+    if (isMatched) {
+      handleSecretToggle();
+    }
+  };
+
+  const handleSecretToggle = () => {
+    if (!secretContext.secretEnabled) {
+      secretContext.toggleSecret();
+      if (!attachmentToggle.isAttachmentEnabled) {
+        attachmentToggle.toggleAttachment("ON");
+      }
+    } else if (secretContext.secretEnabled) {
+      secretContext.toggleSecret();
+      if (attachmentToggle.isAttachmentEnabled) {
+        attachmentToggle.toggleAttachment("OFF");
+      }
+    }
   };
 
   const handleFilesUpload = async (event) => {
@@ -167,7 +210,7 @@ function MailDialog({
       } else {
         notistackSnackbar.showSnackbar("Please fill all the fields.", "error");
       }
-    } catch (err) {
+    } catch {
       setLoading(false);
       // console.log("dialog error", JSON.stringify(err, null, 2));
       notistackSnackbar.showSnackbar(
@@ -289,6 +332,8 @@ function MailDialog({
               value={contactDetails.name}
               name="name"
               onChange={handleChange}
+              onBlur={handleSecretCheck}
+              type={contactDetails?.name?.startsWith("*") ? "password" : "text"}
               label={errors.name ? "Enter valid name." : "Enter Name *"}
               error={!!errors.name}
               // onBlur={handleValidity}

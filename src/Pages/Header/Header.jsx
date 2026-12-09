@@ -286,18 +286,11 @@ function Header({ attachmentToggle }) {
   ]);
 
   const handleSecretToggle = () => {
-    if (shrtcutTimer.current) return;
-
-    if (
-      !secretContext.secretEnabled &&
-      location.pathname?.toLowerCase()?.includes(`experience`)
-    ) {
+    if (secretContext.secretEnabled) {
       secretContext.toggleSecret();
-    } else if (secretContext.secretEnabled) {
-      secretContext.toggleSecret();
-      if (attachmentToggle.isAttachmentEnabled) {
-        attachmentToggle.toggleAttachment("OFF");
-      }
+    }
+    if (attachmentToggle.isAttachmentEnabled) {
+      attachmentToggle.toggleAttachment("OFF");
     }
   };
 
