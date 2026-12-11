@@ -83,7 +83,7 @@ function MailDialog({
     }
 
     const isMatched = await bcrypt.compare(
-      value.replaceAll("*", ""),
+      value.replace(/^\*/, ""),
       hashedPass
     );
 
