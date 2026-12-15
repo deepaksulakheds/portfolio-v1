@@ -5,6 +5,7 @@ import {
   CircularProgress,
   Divider,
   Grid,
+  IconButton,
   InputAdornment,
   TextField,
   Typography,
@@ -357,6 +358,26 @@ function NotesComponent({ notistackSnackbar }) {
   const [restoreLoading, setRestoreLoading] = useState(false);
 
   const shrtcutTimer = useRef(false);
+  const [holdingDelete, setHoldingDelete] = useState(false);
+  const deleteTimerRef = useRef(null);
+
+  const handlePressStart = () => {
+    if (checkedNotes.length === 0 || deleteLoading) return;
+    clearTimeout(deleteTimerRef.current);
+    setHoldingDelete(true);
+
+    deleteTimerRef.current = setTimeout(() => {
+      deleteTimerRef.current = null;
+      setHoldingDelete(false);
+      handleMultipleDelete();
+    }, 3000);
+  };
+
+  const handlePressEnd = () => {
+    clearTimeout(deleteTimerRef.current);
+    deleteTimerRef.current = null;
+    setHoldingDelete(false);
+  };
 
   const [getNotes, { loading: notesLoading, refetch }] = useLazyQuery(
     GET_NOTES,
@@ -1042,20 +1063,55 @@ function NotesComponent({ notistackSnackbar }) {
               size={23}
             />
           ) : (
-            <Delete
-              titleAccess="Delete Selected"
+            <IconButton
+              title="Hold 3s to delete."
+              disabled={checkedNotes?.length === 0 || deleteLoading}
+              onClick={() =>
+                notistackSnackbar.showSnackbar("Hold 3s to delete.")
+              }
+              onMouseDown={handlePressStart}
+              onTouchStart={handlePressStart}
+              onMouseUp={handlePressEnd}
+              onTouchEnd={handlePressEnd}
+              onTouchCancel={handlePressEnd}
+              onMouseLeave={handlePressEnd}
               sx={{
+                p: 0,
                 borderRadius: "5px",
-                cursor: "pointer",
-                color: themeContext.themeIcons,
+                cursor:
+                  checkedNotes.length === 0 || deleteLoading
+                    ? "not-allowed"
+                    : "pointer",
+                // opacity: checkedNotes.length === 0 || deleteLoading ? 0.5 : 1,
+                color: themeContext.secondary,
+                animation: holdingDelete
+                  ? "holdBgLightToDark 3s linear forwards"
+                  : "none",
+
+                "@keyframes holdBgLightToDark": {
+                  "0%": {
+                    backgroundColor: "rgba(255,0,0,0.2)",
+                    transform: "scale(1.2)",
+                  },
+                  "100%": {
+                    backgroundColor: "red",
+                    color: "red",
+                    transform: "scale(1.5)",
+                  },
+                },
+                "&.Mui-disabled": {
+                  color: themeContext.secondary, // Disabled icon color
+                  opacity: 0.4,
+                },
+
                 "&:hover": {
                   boxShadow: `inset 0px 0px 10px 2px ${themeContext.primary}`,
                   color: themeContext.primary,
                 },
               }}
-              onClick={handleMultipleDelete}
-              disabled={checkedNotes.length === 0 || deleteLoading}
-            />
+            >
+              <Delete />
+            </IconButton>
           )}
 
           <DisabledByDefault
