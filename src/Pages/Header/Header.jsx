@@ -318,11 +318,17 @@ function Header({ attachmentToggle }) {
         <Grid>
           <Typography
             variant="h5"
+            onClick={() => navigate("/")}
             sx={{
+              transition: "all 0.2s ease-in-out",
               fontSize: "1.8rem",
               fontWeight: "550",
               marginBlock: "5px",
               color: themeContext.colorOnPrimary,
+              ":hover": {
+                transform: "scale(1.05)",
+                cursor: "pointer",
+              },
             }}
           >
             Deepak Sulakhe
