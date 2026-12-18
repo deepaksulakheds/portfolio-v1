@@ -327,6 +327,7 @@ function Header({ attachmentToggle }) {
               color: themeContext.colorOnPrimary,
               ":hover": {
                 transform: "scale(1.05)",
+                filter: `drop-shadow(0px 0px 10px ${themeContext.colorOnPrimary})`,
                 cursor: "pointer",
               },
             }}
